@@ -673,6 +673,234 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
   .promo-note .promo-main { font-size: 15px; }
   .promo-note .promo-sub { font-size: 14px; }
 }
+
+/* ===== v7: 수정구슬 리빌 연출 (순수 CSS/SVG · 외부 URL 0) ===== */
+.crystal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 5000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  background: radial-gradient(circle at 50% 42%, rgba(46, 28, 92, 0.9) 0%, rgba(11, 10, 22, 0.92) 54%, rgba(6, 5, 14, 0.96) 100%);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  touch-action: none;
+  overscroll-behavior: contain;
+  transition: opacity 0.34s ease, visibility 0s linear 0.34s;
+}
+.crystal-overlay.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: opacity 0.3s ease, visibility 0s linear 0s;
+}
+.crystal-overlay.fade { opacity: 0; pointer-events: none; }
+.crystal-stage { position: relative; display: flex; justify-content: center; align-items: flex-end; }
+.crystal-aura {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  width: 300px;
+  height: 300px;
+  margin: -150px 0 0 -150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(160, 128, 255, 0.5) 0%, rgba(230, 184, 76, 0.24) 42%, rgba(90, 60, 200, 0) 70%);
+  filter: blur(10px);
+  animation: crystalAura 1.9s ease-in-out infinite;
+  pointer-events: none;
+}
+.crystal-scene {
+  position: relative;
+  width: 240px;
+  height: 262px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  transform-origin: 50% 60%;
+}
+.crystal-overlay.show .crystal-scene { animation: crystalPop 0.58s cubic-bezier(0.2, 0.9, 0.3, 1.18) both; }
+.crystal-ball {
+  position: relative;
+  z-index: 2;
+  width: 204px;
+  height: 204px;
+  margin-bottom: -30px;
+  border-radius: 50%;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(208, 214, 255, 0.62) 0%, rgba(124, 98, 232, 0.55) 20%, rgba(52, 32, 128, 0.94) 52%, rgba(15, 10, 40, 0.99) 82%, rgba(8, 6, 22, 1) 100%);
+  border: 1.5px solid rgba(228, 216, 255, 0.4);
+  box-shadow:
+    inset -18px -22px 40px rgba(4, 3, 16, 0.78),
+    inset 12px 16px 30px rgba(176, 150, 255, 0.32),
+    0 0 26px rgba(150, 110, 255, 0.65),
+    0 0 60px rgba(230, 184, 76, 0.3),
+    0 0 110px rgba(110, 76, 240, 0.42);
+  animation: crystalFloat 2.2s ease-in-out infinite;
+}
+.crystal-mist {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 190px;
+  height: 190px;
+  margin: -95px 0 0 -95px;
+  border-radius: 50%;
+  pointer-events: none;
+  filter: blur(12px);
+  opacity: 0.85;
+}
+.crystal-mist.mist-a {
+  background: conic-gradient(from 0deg, rgba(120, 86, 255, 0.75), rgba(120, 86, 255, 0) 32%, rgba(255, 214, 120, 0.55) 58%, rgba(120, 86, 255, 0) 82%);
+  animation: crystalSpin 3.4s linear infinite;
+}
+.crystal-mist.mist-b {
+  width: 150px;
+  height: 150px;
+  margin: -78px 0 0 -62px;
+  background: radial-gradient(ellipse at 40% 40%, rgba(244, 196, 92, 0.62), rgba(244, 196, 92, 0) 68%);
+  animation: crystalDriftB 2.6s ease-in-out infinite alternate;
+}
+.crystal-mist.mist-c {
+  width: 170px;
+  height: 110px;
+  margin: -60px 0 0 -96px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255, 140, 220, 0.4), rgba(255, 140, 220, 0) 70%);
+  animation: crystalSpin 4.6s linear infinite reverse;
+}
+.crystal-stars {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0.9;
+  background-image:
+    radial-gradient(circle at 23% 34%, #fff 0, rgba(255, 255, 255, 0.85) 1.4px, transparent 2.4px),
+    radial-gradient(circle at 68% 24%, #ffe9a8 0, rgba(255, 233, 168, 0.85) 1.3px, transparent 2.2px),
+    radial-gradient(circle at 41% 66%, #fff 0, rgba(255, 255, 255, 0.9) 1.5px, transparent 2.6px),
+    radial-gradient(circle at 76% 58%, #d9ccff 0, rgba(217, 204, 255, 0.9) 1.2px, transparent 2.2px),
+    radial-gradient(circle at 55% 43%, #fff 0, rgba(255, 255, 255, 0.8) 1px, transparent 1.9px),
+    radial-gradient(circle at 31% 76%, #ffe9a8 0, rgba(255, 233, 168, 0.8) 1.1px, transparent 2px),
+    radial-gradient(circle at 84% 38%, #fff 0, rgba(255, 255, 255, 0.8) 1px, transparent 1.8px),
+    radial-gradient(circle at 52% 84%, #fff 0, rgba(255, 255, 255, 0.8) 1px, transparent 1.9px);
+  animation: crystalTwinkle 1.4s ease-in-out infinite alternate;
+}
+.crystal-gloss {
+  position: absolute;
+  left: 12%;
+  top: 9%;
+  width: 46%;
+  height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 40% 40%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.18) 55%, rgba(255, 255, 255, 0) 72%);
+  transform: rotate(-28deg);
+  filter: blur(1px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+.crystal-spark {
+  position: absolute;
+  color: #ffe9a8;
+  text-shadow: 0 0 8px rgba(255, 225, 150, 0.9), 0 0 16px rgba(170, 130, 255, 0.7);
+  pointer-events: none;
+  animation: crystalSpark 1.7s ease-in-out infinite;
+}
+.crystal-spark.sp1 { left: 20%; top: 52%; font-size: 13px; animation-delay: 0s; }
+.crystal-spark.sp2 { left: 70%; top: 40%; font-size: 15px; animation-delay: 0.55s; }
+.crystal-spark.sp3 { left: 58%; top: 72%; font-size: 11px; animation-delay: 1.05s; }
+.crystal-spark.sp4 { left: 34%; top: 22%; font-size: 12px; animation-delay: 0.3s; }
+.crystal-stand {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(230, 184, 76, 0.35));
+}
+.crystal-stand svg { display: block; width: 232px; height: 75px; }
+.crystal-status {
+  margin: 16px 0 0;
+  min-height: 1.5em;
+  padding: 0 8px;
+  font-size: clamp(18px, 4.8vw, 20px);
+  font-weight: 800;
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: #ffe8a3;
+  text-align: center;
+  word-break: keep-all;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65), 0 0 22px rgba(230, 184, 76, 0.28);
+}
+.crystal-status.swap { animation: crystalTextIn 0.34s ease both; }
+.crystal-skip {
+  appearance: none;
+  -webkit-appearance: none;
+  margin-top: 20px;
+  min-height: 46px;
+  padding: 11px 30px;
+  font-family: "Pretendard", system-ui, -apple-system, sans-serif;
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #f3d9a4;
+  background: rgba(34, 22, 52, 0.72);
+  border: 1.5px solid rgba(230, 184, 76, 0.55);
+  border-radius: 999px;
+  cursor: pointer;
+  touch-action: manipulation;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+}
+.crystal-skip:active { transform: scale(0.97); }
+.crystal-skip:focus-visible { outline: 3px solid #ffe29a; outline-offset: 2px; }
+@keyframes crystalAura {
+  0%, 100% { transform: scale(0.92); opacity: 0.72; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+@keyframes crystalPop {
+  0% { transform: scale(0.72) translateY(14px); opacity: 0; }
+  100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+@keyframes crystalFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes crystalSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes crystalDriftB {
+  from { transform: translate(-14px, 10px) scale(0.9); opacity: 0.55; }
+  to { transform: translate(16px, -12px) scale(1.12); opacity: 0.9; }
+}
+@keyframes crystalTwinkle {
+  from { opacity: 0.55; }
+  to { opacity: 1; }
+}
+@keyframes crystalSpark {
+  0%, 100% { transform: translateY(0) scale(0.8); opacity: 0.25; }
+  50% { transform: translateY(-16px) scale(1.15); opacity: 1; }
+}
+@keyframes crystalTextIn {
+  from { opacity: 0.2; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media (max-width: 400px) {
+  .crystal-scene { width: 224px; height: 246px; }
+  .crystal-ball { width: 196px; height: 196px; }
+  .crystal-stand svg { width: 210px; height: 68px; }
+  .crystal-status { margin-top: 14px; }
+  .crystal-skip { font-size: 15px; padding: 11px 26px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .crystal-overlay, .crystal-overlay.show { transition: opacity 0.2s ease; }
+  .crystal-overlay.show .crystal-scene, .crystal-ball, .crystal-aura, .crystal-mist, .crystal-stars, .crystal-spark, .crystal-status.swap { animation: none !important; }
+  .crystal-overlay.show .crystal-scene { opacity: 1; transform: none; }
+}
 </style>
 </head>
 <body>
@@ -917,6 +1145,56 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
     전통 명리·토정비결 구조를 바탕으로 만든 재미·참고용 콘텐츠입니다. 실제 중요한 결정(투자·의료·법률)은 전문가와 상의하세요.<br>
     생성한 부적 PNG는 그대로 저장해 SNS·카톡·유튜브 커뮤니티에 자유롭게 공유하실 수 있어요.
   </footer>
+</div>
+
+<!-- v7: 수정구슬 리빌 연출 (순수 CSS/SVG · 외부 URL 0) -->
+<div id="crystalOverlay" class="crystal-overlay" role="dialog" aria-modal="true" aria-label="수정구슬 운세 읽기" aria-hidden="true">
+  <div class="crystal-stage" aria-hidden="true">
+    <div class="crystal-aura"></div>
+    <div class="crystal-scene">
+      <div class="crystal-ball">
+        <span class="crystal-mist mist-a"></span>
+        <span class="crystal-mist mist-b"></span>
+        <span class="crystal-mist mist-c"></span>
+        <span class="crystal-stars"></span>
+        <span class="crystal-gloss"></span>
+        <span class="crystal-spark sp1">✦</span>
+        <span class="crystal-spark sp2">✦</span>
+        <span class="crystal-spark sp3">✦</span>
+        <span class="crystal-spark sp4">✧</span>
+      </div>
+      <div class="crystal-stand">
+        <svg viewBox="0 0 240 78" width="232" height="75" focusable="false" aria-hidden="true">
+          <defs>
+            <linearGradient id="crystalGold" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe9a8"/>
+              <stop offset="0.45" stop-color="#d8a446"/>
+              <stop offset="1" stop-color="#6b4314"/>
+            </linearGradient>
+            <radialGradient id="crystalGem" cx="0.4" cy="0.35" r="0.7">
+              <stop offset="0" stop-color="#fff7d6"/>
+              <stop offset="0.55" stop-color="#e6b84c"/>
+              <stop offset="1" stop-color="#7a4e16"/>
+            </radialGradient>
+          </defs>
+          <ellipse cx="120" cy="71" rx="72" ry="6.5" fill="#120b08" opacity="0.55"/>
+          <path d="M22 16 C28 48 70 72 120 72 C170 72 212 48 218 16 C206 40 170 55 120 55 C70 55 34 40 22 16 Z" fill="url(#crystalGold)" stroke="#7a4e18" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M40 36 C58 54 88 62 120 62 C152 62 182 54 200 36" fill="none" stroke="#fff0b8" stroke-width="1.2" opacity="0.55"/>
+          <ellipse cx="120" cy="70" rx="58" ry="7" fill="url(#crystalGold)" stroke="#7a4e18" stroke-width="1.6"/>
+          <rect x="84" y="66" width="72" height="8" rx="4" fill="#9c6a24" opacity="0.85"/>
+          <path d="M120 33 l6.5 8 -6.5 8 -6.5 -8z" fill="url(#crystalGem)" stroke="#fff0b8" stroke-width="0.9"/>
+          <circle cx="58" cy="48" r="3.2" fill="#ffe9a8"/>
+          <circle cx="182" cy="48" r="3.2" fill="#ffe9a8"/>
+          <circle cx="44" cy="32" r="2.2" fill="#f0c56a"/>
+          <circle cx="196" cy="32" r="2.2" fill="#f0c56a"/>
+          <path d="M70 60 q10 -8 20 0" fill="none" stroke="#fff0b8" stroke-width="1.4" opacity="0.6"/>
+          <path d="M150 60 q10 -8 20 0" fill="none" stroke="#fff0b8" stroke-width="1.4" opacity="0.6"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <p id="crystalStatus" class="crystal-status" role="status" aria-live="polite">명식의 기운을 읽고 있습니다…</p>
+  <button type="button" id="crystalSkip" class="crystal-skip">건너뛰기</button>
 </div>
 
 <div class="toast" id="toast">완료!</div>
@@ -2300,7 +2578,14 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
       const b = loadBirth();
       if (b && !sajuRendered) revealSaju(false);
     }
-    if (id === 'tojeong') renderTojeongAll();
+    if (id === 'tojeong') {
+      renderTojeongAll();
+      if (loadBirth()) {
+        crystalReveal('tojeong', {
+          onDone: function () { crystalScrollTo('todayCard'); }
+        });
+      }
+    }
   }
 
   // ===== 기존 자산(부적 16종 · 꿈·액땜 질문) 이벤트 — 그대로 유지 =====
@@ -2320,7 +2605,17 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
   document.getElementById('btnStamp').addEventListener('click', function () {
     if (!state.subOk) { elSub.scrollIntoView({ behavior: 'smooth', block: 'center' }); showToast('복채는 무료! 구독·좋아요·알림 설정 체크 후 눌러 주세요!'); return; }
     state.seed += 1; localStorage.setItem('tl_seed', String(state.seed));
-    drawTalisman(true); showToast('새 부적을 찍었어요!');
+    drawTalisman(false);
+    crystalReveal('talisman', {
+      onDone: function () {
+        if (elCanvas.classList) {
+          elCanvas.classList.add('stamp');
+          setTimeout(function () { elCanvas.classList.remove('stamp'); }, 180);
+        }
+        crystalScrollTo('talismanCanvas');
+        showToast('새 부적을 찍었어요!');
+      }
+    });
   });
   elDownload.addEventListener('click', function (e) {
     if (!state.subOk) { e.preventDefault(); elSub.scrollIntoView({ behavior: 'smooth', block: 'center' }); showToast('구독·좋아요·알림 설정 체크 후 저장할 수 있어요!'); }
@@ -2362,7 +2657,12 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
     const b = readBirthForm();
     if (b.err) { showToast(b.err); return; }
     revealSaju(true);
-    showToast('사주·평생 대운·당사주가 열렸어요!');
+    crystalReveal('saju', {
+      onDone: function () {
+        crystalScrollTo('sajuResult');
+        showToast('사주·평생 대운·당사주가 열렸어요!');
+      }
+    });
   });
   document.getElementById('btnGoSajuFromTj').addEventListener('click', function () {
     activateTab('saju');
@@ -2584,6 +2884,153 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
     bgmUpdateUI();
   })();
 
+  // ===== v7: 수정구슬 리빌 연출 (순수 CSS/SVG + 선택적 Web Audio 차임, 외부 URL 0) =====
+  const CRYSTAL_TEXTS = {
+    saju: ['명식의 기운을 읽고 있습니다…', '하늘의 별자리와 오행을 맞추는 중…'],
+    talisman: ['수정구슬 속에 부적의 기운을 모으는 중…', '붉은 주문과 오행의 기운을 새기는 중…'],
+    tojeong: ['오늘의 흐름을 살피는 중…', '2027 정미년 토정비결을 펼치는 중…']
+  };
+  const CRYSTAL_DURATION = 2200;          // 전체 2.2초
+  const CRYSTAL_SWAP_AT = 1100;           // 1.1초에 상태 문구 교체
+  const CRYSTAL_FADE_AT = 1860;           // 페이드아웃 시작
+  const CRYSTAL_REDUCED_DURATION = 650;   // 모션 최소화 모드: 짧은 페이드만
+  const CRYSTAL = { el: null, statusEl: null, skipEl: null, timers: [], active: false, kind: '', token: 0, revealed: null, lastDuration: 0, audioCtx: null };
+  const crystalEl = document.getElementById('crystalOverlay');
+  const crystalStatusEl = document.getElementById('crystalStatus');
+  const crystalSkipEl = document.getElementById('crystalSkip');
+  CRYSTAL.el = crystalEl;
+  CRYSTAL.statusEl = crystalStatusEl;
+  CRYSTAL.skipEl = crystalSkipEl;
+
+  function crystalReducedMotion() {
+    try {
+      return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch (e) { return false; }
+  }
+  function crystalClearTimers() {
+    for (let i = 0; i < CRYSTAL.timers.length; i++) { try { clearTimeout(CRYSTAL.timers[i]); } catch (e) {} }
+    CRYSTAL.timers = [];
+  }
+  // 아주 여린 수정 종소리 (tl_bgm 을 직접 끈 분은 울리지 않음 · Web Audio 불가 환경은 조용히 통과)
+  function crystalChime() {
+    try {
+      if (bgmReadPref() === 'off') return;
+      if (typeof window === 'undefined') return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!CRYSTAL.audioCtx) CRYSTAL.audioCtx = new AC();
+      const ctx = CRYSTAL.audioCtx;
+      if (!ctx || typeof ctx.createOscillator !== 'function' || typeof ctx.createGain !== 'function') return;
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+        try { const rp = ctx.resume(); if (rp && typeof rp.catch === 'function') rp.catch(function () {}); } catch (e) {}
+      }
+      const now = ctx.currentTime || 0;
+      const notes = [[1318.51, 0, 0.045, 1.35], [1760.0, 0.085, 0.032, 1.2], [2637.02, 0.17, 0.018, 0.95]];
+      for (let i = 0; i < notes.length; i++) {
+        const f = notes[i][0], t = notes[i][1], vol = notes[i][2], dur = notes[i][3];
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = f;
+        gain.gain.setValueAtTime(0.0001, now + t);
+        gain.gain.exponentialRampToValueAtTime(vol, now + t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + t);
+        osc.stop(now + t + dur + 0.05);
+      }
+    } catch (e) {}
+  }
+  function crystalFinish() {
+    crystalClearTimers();
+    CRYSTAL.token++;
+    const el = CRYSTAL.el;
+    if (el) {
+      el.classList.remove('fade');
+      el.classList.remove('show');
+      try { el.setAttribute('aria-hidden', 'true'); } catch (e) {}
+    }
+    CRYSTAL.active = false;
+    try {
+      if (CRYSTAL.skipEl && typeof CRYSTAL.skipEl.blur === 'function' && document.activeElement === CRYSTAL.skipEl) CRYSTAL.skipEl.blur();
+    } catch (e) {}
+    const done = CRYSTAL.revealed;
+    CRYSTAL.revealed = null;
+    if (typeof done === 'function') { try { done(); } catch (e) {} }
+  }
+  function crystalSkip() {
+    if (!CRYSTAL.active) return;
+    crystalFinish();
+  }
+  function crystalReveal(kind, opts) {
+    opts = opts || {};
+    const el = CRYSTAL.el;
+    if (!el || !CRYSTAL.statusEl) {
+      if (typeof opts.onDone === 'function') { try { opts.onDone(); } catch (e) {} }
+      return;
+    }
+    crystalClearTimers();
+    const token = ++CRYSTAL.token;
+    const texts = CRYSTAL_TEXTS[kind] || CRYSTAL_TEXTS.saju;
+    CRYSTAL.active = true;
+    CRYSTAL.kind = kind;
+    CRYSTAL.revealed = (typeof opts.onDone === 'function') ? opts.onDone : null;
+    el.classList.remove('fade');
+    el.classList.add('show');
+    try { el.setAttribute('aria-hidden', 'false'); } catch (e) {}
+    CRYSTAL.statusEl.textContent = texts[0];
+    if (CRYSTAL.statusEl.classList) CRYSTAL.statusEl.classList.remove('swap');
+    if (CRYSTAL.skipEl && typeof CRYSTAL.skipEl.focus === 'function') {
+      try { CRYSTAL.skipEl.focus({ preventScroll: true }); } catch (e) {}
+    }
+    crystalChime();
+    const reduced = crystalReducedMotion();
+    const total = reduced ? CRYSTAL_REDUCED_DURATION : CRYSTAL_DURATION;
+    CRYSTAL.lastDuration = total;
+    if (reduced) {
+      CRYSTAL.timers.push(setTimeout(function () {
+        if (token !== CRYSTAL.token) return;
+        el.classList.add('fade');
+      }, Math.max(0, total - 280)));
+      CRYSTAL.timers.push(setTimeout(function () {
+        if (token !== CRYSTAL.token) return;
+        crystalFinish();
+      }, total));
+    } else {
+      CRYSTAL.timers.push(setTimeout(function () {
+        if (token !== CRYSTAL.token) return;
+        CRYSTAL.statusEl.textContent = texts[1];
+        if (CRYSTAL.statusEl.classList) {
+          CRYSTAL.statusEl.classList.remove('swap');
+          CRYSTAL.statusEl.classList.add('swap');
+        }
+      }, CRYSTAL_SWAP_AT));
+      CRYSTAL.timers.push(setTimeout(function () {
+        if (token !== CRYSTAL.token) return;
+        el.classList.add('fade');
+      }, CRYSTAL_FADE_AT));
+      CRYSTAL.timers.push(setTimeout(function () {
+        if (token !== CRYSTAL.token) return;
+        crystalFinish();
+      }, total));
+    }
+  }
+  function crystalScrollTo(id) {
+    try {
+      const t = id ? document.getElementById(id) : null;
+      if (t && typeof t.scrollIntoView === 'function') {
+        t.scrollIntoView({ behavior: crystalReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+      }
+    } catch (e) {}
+  }
+  if (crystalSkipEl) {
+    crystalSkipEl.addEventListener('click', function (e) {
+      if (e && e.preventDefault) e.preventDefault();
+      crystalSkip();
+    });
+  }
+
   // 초기화
   const savedBirth = loadBirth();
   if (savedBirth) fillBirthForm(savedBirth);
@@ -2596,7 +3043,9 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
     jieTermsOf: jieTermsOf, tenGodStem: tenGodStem, monthFlowFor: monthFlowFor,
     buildSajuHtml: buildSajuHtml, buildTojeongHtml: buildTojeongHtml, buildTodayHtml: buildTodayHtml,
     lunarMonthDaysOf: lunarMonthDaysOf, lunarLeapMonthOf: lunarLeapMonthOf,
-    bgm: BGM
+    bgm: BGM,
+    crystal: CRYSTAL, crystalReveal: crystalReveal, crystalSkip: crystalSkip,
+    crystalFinish: crystalFinish, crystalReducedMotion: crystalReducedMotion, crystalChime: crystalChime
   };
 
   renderWishButtons();
