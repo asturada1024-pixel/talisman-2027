@@ -590,6 +590,63 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
   .hero-chip { font-size: 13.5px; }
   .year-mark { font-size: 13px; }
 }
+
+/* ===== v4: 전통 국악 BGM 토글 (가야금 · 대금 · 풍경) ===== */
+.bgm-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 12px;
+  margin-top: 12px;
+}
+.bgm-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-family: "Pretendard", system-ui, -apple-system, sans-serif;
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  color: #ffe9b0;
+  background: linear-gradient(180deg, #3a2418 0%, #241510 100%);
+  border: 1.5px solid #b98a3c;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 226, 154, 0.12);
+  transition: transform 0.12s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  touch-action: manipulation;
+  word-break: keep-all;
+}
+.bgm-btn:active { transform: scale(0.97); }
+.bgm-btn:focus-visible { outline: 3px solid #ffe29a; outline-offset: 2px; }
+.bgm-btn .bgm-dot {
+  width: 9px; height: 9px; border-radius: 50%; background: #7a5a35; flex: 0 0 auto;
+}
+.bgm-btn.playing {
+  color: #2c140a;
+  background: linear-gradient(180deg, #ffe9a8 0%, #e9b94a 55%, #cb8a2b 100%);
+  border-color: #fff3c4;
+  box-shadow: 0 6px 20px rgba(230, 184, 76, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  animation: bgmPulse 2.4s ease-in-out infinite;
+}
+.bgm-btn.playing .bgm-dot { background: #b51a12; }
+@keyframes bgmPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(230, 184, 76, 0.42), 0 6px 20px rgba(230, 184, 76, 0.32); }
+  50% { box-shadow: 0 0 0 7px rgba(230, 184, 76, 0), 0 6px 24px rgba(230, 184, 76, 0.55); }
+}
+.bgm-note { font-size: 13.5px; line-height: 1.45; color: #d8c29a; text-align: center; word-break: keep-all; }
+@media (prefers-reduced-motion: reduce) { .bgm-btn.playing { animation: none; } }
+@media (max-width: 400px) {
+  .bgm-btn { font-size: 15px; padding: 10px 15px; }
+  .bgm-note { font-size: 13px; }
+}
 </style>
 </head>
 <body>
@@ -598,6 +655,12 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
     <div class="year-mark">2027 丁未年 · 무료 운세 대도감</div>
     <h1>부적 · 운세 대도감</h1>
     <p class="subtitle">부적 16종 · 사주대운 · 당사주 · 토정비결 · 오늘운 한 번에</p>
+    <div class="bgm-row">
+      <button type="button" class="bgm-btn" id="bgmToggle" aria-pressed="false" aria-label="배경음악 켜기">
+        <span class="bgm-dot" aria-hidden="true"></span><span id="bgmLabel">🎵 음악 켜기</span>
+      </button>
+      <span class="bgm-note" id="bgmNote">전통 국악 BGM · 가야금·대금·풍경</span>
+    </div>
   </header>
 
   <div class="hero-chips" aria-label="운세 바로가기">
@@ -2295,6 +2358,376 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
     });
   });
 
+
+  // ===== v4: 전통 국악 BGM (가야금 · 대금 · 풍경) — 100% Web Audio 자체 합성, 외부 파일/CDN 0 =====
+  // 평조(D-E-G-A-B) / 계면조(D-F-G-A-C) 5음계 기반 생성형 앰비언트. AI 음악 생성·외부 URL 없음.
+  const BGM_KEY = 'tl_bgm';
+  const BGM_MASTER = 0.2;
+  const BGM_SCALE_PYEONG = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 659.25, 783.99];
+  const BGM_SCALE_GYEMYEON = [293.66, 349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99];
+  const BGM = {
+    ctx: null, master: null, delaySend: null, droneGain: null, droneOscs: [],
+    playing: false, hiddenPause: false, supported: false, built: false, started: false,
+    timer: null, fadeTimer: null, nextNote: 0, nextBell: 0, deg: 3
+  };
+  const bgmBtn = document.getElementById('bgmToggle');
+  const bgmLabel = document.getElementById('bgmLabel');
+  const bgmNote = document.getElementById('bgmNote');
+
+  function bgmReadPref() {
+    try { return localStorage.getItem(BGM_KEY) === 'off' ? 'off' : 'on'; } catch (e) { return 'on'; }
+  }
+  function bgmWritePref(v) {
+    try { localStorage.setItem(BGM_KEY, v); } catch (e) {}
+  }
+  function bgmSetAttr(el, k, v) {
+    if (el && el.setAttribute) { try { el.setAttribute(k, v); } catch (e) {} }
+  }
+  function bgmIsToggleTarget(t) {
+    if (!t || !bgmBtn) return false;
+    if (t === bgmBtn) return true;
+    if (typeof t.closest === 'function') { try { return !!t.closest('#bgmToggle'); } catch (e) {} }
+    if (typeof bgmBtn.contains === 'function') { try { return bgmBtn.contains(t); } catch (e) {} }
+    return false;
+  }
+  function bgmUpdateUI() {
+    if (!bgmBtn) return;
+    const on = BGM.playing;
+    if (on) bgmBtn.classList.add('playing'); else bgmBtn.classList.remove('playing');
+    if (bgmLabel) bgmLabel.textContent = on ? '🔊 음악 끄기' : '🎵 음악 켜기';
+    bgmSetAttr(bgmBtn, 'aria-pressed', on ? 'true' : 'false');
+    bgmSetAttr(bgmBtn, 'aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
+    if (bgmNote) {
+      if (on) bgmNote.textContent = '전통 국악 BGM · 가야금·대금·풍경';
+      else if (bgmReadPref() === 'on' && !BGM.started) bgmNote.textContent = '화면 아무 곳이나 누르면 가야금 선율이 시작돼요';
+      else bgmNote.textContent = '전통 국악 BGM · 가야금·대금·풍경';
+    }
+  }
+
+  function bgmBuildGraph() {
+    const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+    if (!AC) return false;
+    let ctx;
+    try { ctx = new AC(); } catch (e) { return false; }
+    if (!ctx || !ctx.createGain) return false;
+    BGM.ctx = ctx;
+    const t0 = ctx.currentTime || 0;
+
+    const master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, t0);
+    master.connect(ctx.destination);
+    BGM.master = master;
+
+    // 은은한 울림(딜레이 + 저역 감쇠 피드백)
+    const delay = ctx.createDelay(1.0);
+    delay.delayTime.setValueAtTime(0.31, t0);
+    const damp = ctx.createBiquadFilter();
+    damp.type = 'lowpass';
+    damp.frequency.setValueAtTime(1500, t0);
+    const fb = ctx.createGain();
+    fb.gain.setValueAtTime(0.32, t0);
+    const wet = ctx.createGain();
+    wet.gain.setValueAtTime(0.36, t0);
+    delay.connect(damp);
+    damp.connect(fb);
+    fb.connect(delay);
+    damp.connect(wet);
+    wet.connect(master);
+    const send = ctx.createGain();
+    send.gain.setValueAtTime(0.55, t0);
+    send.connect(delay);
+    BGM.delaySend = send;
+
+    // 대금/패드 드론 (매우 낮은 볼륨 + 따뜻한 로우패스)
+    const droneGain = ctx.createGain();
+    droneGain.gain.setValueAtTime(0.0001, t0);
+    const droneLp = ctx.createBiquadFilter();
+    droneLp.type = 'lowpass';
+    droneLp.frequency.setValueAtTime(380, t0);
+    droneLp.Q.setValueAtTime(0.4, t0);
+    const voices = [
+      [146.83, 'sawtooth', 0.045],
+      [220.00, 'sawtooth', 0.030],
+      [293.66, 'triangle', 0.028],
+      [440.00, 'sine', 0.012]
+    ];
+    for (let i = 0; i < voices.length; i++) {
+      const o = ctx.createOscillator();
+      o.type = voices[i][1];
+      o.frequency.setValueAtTime(voices[i][0], t0);
+      if (o.detune) o.detune.setValueAtTime((Math.random() - 0.5) * 6, t0);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(voices[i][2], t0);
+      o.connect(g);
+      g.connect(droneLp);
+      o.start(t0);
+      BGM.droneOscs.push(o);
+    }
+    droneLp.connect(droneGain);
+    droneGain.connect(master);
+    BGM.droneGain = droneGain;
+
+    // 느린 숨결 LFO (드론 볼륨)
+    const lfo = ctx.createOscillator();
+    lfo.type = 'sine';
+    lfo.frequency.setValueAtTime(0.08, t0);
+    const lfoGain = ctx.createGain();
+    lfoGain.gain.setValueAtTime(0.22, t0);
+    lfo.connect(lfoGain);
+    lfoGain.connect(droneGain.gain);
+    lfo.start(t0);
+    BGM.droneOscs.push(lfo);
+
+    // 드론 필터 미세 스윕
+    const lfo2 = ctx.createOscillator();
+    lfo2.type = 'sine';
+    lfo2.frequency.setValueAtTime(0.045, t0);
+    const lfo2Gain = ctx.createGain();
+    lfo2Gain.gain.setValueAtTime(70, t0);
+    lfo2.connect(lfo2Gain);
+    lfo2Gain.connect(droneLp.frequency);
+    lfo2.start(t0);
+    BGM.droneOscs.push(lfo2);
+
+    BGM.built = true;
+    return true;
+  }
+
+  // 가야금 플럭: 살짝 높은 시작음이 안정되며 부드럽게 감쇠 + 미세 비브라토
+  function bgmPluck(t, freq, vol, vib) {
+    const ctx = BGM.ctx;
+    if (!ctx) return;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t + 0.016);
+    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.42), t + 0.42);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
+
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.setValueAtTime(3400, t);
+    lp.frequency.exponentialRampToValueAtTime(850, t + 2.0);
+    lp.Q.setValueAtTime(0.6, t);
+
+    const o1 = ctx.createOscillator();
+    o1.type = 'triangle';
+    o1.frequency.setValueAtTime(freq * 1.014, t);
+    o1.frequency.exponentialRampToValueAtTime(freq, t + 0.06);
+    o1.connect(g);
+
+    const o2 = ctx.createOscillator();
+    o2.type = 'sawtooth';
+    o2.frequency.setValueAtTime(freq * 2, t);
+    const g2 = ctx.createGain();
+    g2.gain.setValueAtTime(0.20, t);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
+    o2.connect(g2);
+    g2.connect(g);
+
+    g.connect(lp);
+    lp.connect(BGM.master);
+    if (BGM.delaySend) lp.connect(BGM.delaySend);
+
+    if (vib) {
+      const lfo = ctx.createOscillator();
+      lfo.type = 'sine';
+      lfo.frequency.setValueAtTime(5.2, t);
+      const lfoGain = ctx.createGain();
+      lfoGain.gain.setValueAtTime(0.001, t);
+      lfoGain.gain.linearRampToValueAtTime(6, t + 0.55);
+      lfo.connect(lfoGain);
+      if (o1.detune) lfoGain.connect(o1.detune);
+      lfo.start(t + 0.12);
+      lfo.stop(t + 3.3);
+    }
+
+    o1.start(t); o1.stop(t + 3.3);
+    o2.start(t); o2.stop(t + 0.5);
+  }
+
+  // 풍경(風磬) / 사찰 작은 종: 비배음 부분음 4개가 길게 울림
+  function bgmBell(t, base) {
+    const ctx = BGM.ctx;
+    if (!ctx) return;
+    const parts = [1, 2.76, 5.40, 8.93];
+    const amps = [0.20, 0.085, 0.04, 0.018];
+    const decs = [4.8, 2.9, 1.6, 0.9];
+    for (let i = 0; i < parts.length; i++) {
+      const o = ctx.createOscillator();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(base * parts[i], t);
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(amps[i], t + 0.008 + i * 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + decs[i]);
+      o.connect(g);
+      g.connect(BGM.master);
+      if (BGM.delaySend) g.connect(BGM.delaySend);
+      o.start(t);
+      o.stop(t + decs[i] + 0.1);
+    }
+  }
+
+  // 한 프레이즈: 2~4음 아르페지오(평조 72% · 계면조 28%) + 가야금 꺾기
+  function bgmPlayPhrase(t0) {
+    const scale = (Math.random() < 0.28) ? BGM_SCALE_GYEMYEON : BGM_SCALE_PYEONG;
+    const count = 2 + Math.floor(Math.random() * 3);
+    const steps = [-2, -1, -1, 0, 1, 1, 2, 3];
+    let t = t0;
+    for (let i = 0; i < count; i++) {
+      const step = steps[Math.floor(Math.random() * steps.length)];
+      let deg = BGM.deg + step;
+      if (deg < 0) deg = 0;
+      if (deg > 7) deg = 7;
+      BGM.deg = deg;
+      const vol = (i === 0 ? 0.36 : 0.27) + Math.random() * 0.08;
+      bgmPluck(t, scale[deg], vol, i === 0);
+      if (deg > 0 && Math.random() < 0.22) bgmPluck(t + 0.085, scale[deg - 1], 0.14, false);
+      t += 0.36 + Math.random() * 0.34;
+    }
+  }
+
+  function bgmTick() {
+    if (!BGM.ctx || !BGM.playing || BGM.hiddenPause) return;
+    const now = BGM.ctx.currentTime || 0;
+    const horizon = now + 1.9;
+    let guard = 0;
+    while (BGM.nextNote < horizon && guard < 32) {
+      bgmPlayPhrase(BGM.nextNote);
+      BGM.nextNote += 3.4 + Math.random() * 2.6;
+      guard++;
+    }
+    guard = 0;
+    while (BGM.nextBell < horizon && guard < 32) {
+      const base = [880, 987.77, 1174.66][Math.floor(Math.random() * 3)];
+      bgmBell(BGM.nextBell, base);
+      if (Math.random() < 0.4) bgmBell(BGM.nextBell + 1.5 + Math.random() * 1.3, base * 1.1892);
+      BGM.nextBell += 10 + Math.random() * 11;
+      guard++;
+    }
+  }
+
+  function bgmStart() {
+    if (!BGM.supported) return false;
+    if (!BGM.built && !bgmBuildGraph()) return false;
+    const ctx = BGM.ctx;
+    try { const p = ctx.resume && ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
+    if (BGM.fadeTimer) { clearTimeout(BGM.fadeTimer); BGM.fadeTimer = null; }
+    BGM.hiddenPause = false;
+    BGM.playing = true;
+    const now = ctx.currentTime || 0;
+    try {
+      const g = BGM.master.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(Math.max(0.0001, g.value), now);
+      g.linearRampToValueAtTime(BGM_MASTER, now + 1.1);
+    } catch (e) {}
+    if (!BGM.started) {
+      BGM.started = true;
+      try {
+        const dg = BGM.droneGain.gain;
+        dg.cancelScheduledValues(now);
+        dg.setValueAtTime(0.0001, now);
+        dg.linearRampToValueAtTime(0.8, now + 2.6);
+      } catch (e) {}
+    }
+    bgmWritePref('on');
+    BGM.nextNote = now + 0.35;
+    BGM.nextBell = now + 4 + Math.random() * 6;
+    if (BGM.timer) clearInterval(BGM.timer);
+    if (typeof setInterval === 'function') BGM.timer = setInterval(bgmTick, 450);
+    bgmTick();
+    bgmUpdateUI();
+    return true;
+  }
+
+  function bgmStop(fadeSec, fromToggle) {
+    if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
+    BGM.playing = false;
+    if (fromToggle) bgmWritePref('off');
+    const ctx = BGM.ctx;
+    if (ctx) {
+      const now = ctx.currentTime || 0;
+      const fade = (fadeSec === undefined) ? 0.7 : fadeSec;
+      try {
+        const g = BGM.master.gain;
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(Math.max(0.0001, g.value), now);
+        g.linearRampToValueAtTime(0.0001, now + fade);
+      } catch (e) {}
+      if (BGM.fadeTimer) clearTimeout(BGM.fadeTimer);
+      BGM.fadeTimer = setTimeout(function () {
+        BGM.fadeTimer = null;
+        if (!BGM.playing && !BGM.hiddenPause && BGM.ctx) {
+          try { if (BGM.ctx.suspend) BGM.ctx.suspend(); } catch (e) {}
+        }
+      }, Math.round(fade * 1000) + 80);
+    }
+    bgmUpdateUI();
+  }
+
+  function bgmOnVisibility() {
+    if (!BGM.ctx || !BGM.supported) return;
+    const hidden = (typeof document.hidden === 'boolean') ? document.hidden : (document.visibilityState === 'hidden');
+    if (hidden) {
+      if (!BGM.playing || BGM.hiddenPause) return;
+      BGM.hiddenPause = true;
+      if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
+      const now = BGM.ctx.currentTime || 0;
+      try {
+        const g = BGM.master.gain;
+        g.cancelScheduledValues(now);
+        g.setValueAtTime(Math.max(0.0001, g.value), now);
+        g.linearRampToValueAtTime(0.0001, now + 0.35);
+      } catch (e) {}
+      if (BGM.fadeTimer) clearTimeout(BGM.fadeTimer);
+      BGM.fadeTimer = setTimeout(function () {
+        BGM.fadeTimer = null;
+        if (BGM.hiddenPause && BGM.ctx) {
+          try { if (BGM.ctx.suspend) BGM.ctx.suspend(); } catch (e) {}
+        }
+      }, 420);
+    } else {
+      if (!BGM.hiddenPause) return;
+      BGM.hiddenPause = false;
+      if (BGM.playing && bgmReadPref() === 'on') bgmStart();
+    }
+  }
+
+  (function bgmInit() {
+    const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+    BGM.supported = !!AC;
+    if (!BGM.supported) {
+      if (bgmBtn) { bgmBtn.disabled = true; bgmBtn.style.display = 'none'; }
+      if (bgmNote) bgmNote.style.display = 'none';
+      return;
+    }
+    if (bgmBtn) {
+      bgmBtn.addEventListener('click', function (e) {
+        if (e && e.preventDefault) e.preventDefault();
+        if (BGM.playing) bgmStop(0.55, true);
+        else bgmStart();
+      });
+      bgmSetAttr(bgmBtn, 'aria-pressed', 'false');
+    }
+    function firstGesture(e) {
+      if (!BGM.supported || BGM.playing) return;
+      if (e && bgmIsToggleTarget(e.target)) return;
+      if (bgmReadPref() !== 'on') return;
+      bgmStart();
+    }
+    if (typeof document.addEventListener === 'function') {
+      document.addEventListener('pointerdown', firstGesture, true);
+      document.addEventListener('click', firstGesture, true);
+      document.addEventListener('keydown', function (e) {
+        if (e && (e.key === 'Tab' || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta')) return;
+        firstGesture(e);
+      }, true);
+      document.addEventListener('visibilitychange', bgmOnVisibility, false);
+    }
+    bgmUpdateUI();
+  })();
+
   // 초기화
   const savedBirth = loadBirth();
   if (savedBirth) fillBirthForm(savedBirth);
@@ -2306,7 +2739,8 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
     solarToLunar: solarToLunar, lunarToSolar: lunarToSolar, dayGanZhiIndex: dayGanZhiIndex,
     jieTermsOf: jieTermsOf, tenGodStem: tenGodStem, monthFlowFor: monthFlowFor,
     buildSajuHtml: buildSajuHtml, buildTojeongHtml: buildTojeongHtml, buildTodayHtml: buildTodayHtml,
-    lunarMonthDaysOf: lunarMonthDaysOf, lunarLeapMonthOf: lunarLeapMonthOf
+    lunarMonthDaysOf: lunarMonthDaysOf, lunarLeapMonthOf: lunarLeapMonthOf,
+    bgm: BGM
   };
 
   renderWishButtons();
