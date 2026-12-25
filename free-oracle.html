@@ -60,6 +60,7 @@
     -moz-osx-font-smoothing:grayscale;
     text-rendering:optimizeLegibility;
     overflow-x:hidden;
+    padding-bottom:84px; /* room for the fixed bottom mini guide banner */
   }
   body.no-scroll{overflow:hidden}
 
@@ -647,6 +648,49 @@
   .foot-note{margin:12px 0 0;font-size:11px;line-height:1.65;letter-spacing:.03em;color:var(--muted)}
   .foot-note .sep{color:rgba(212,175,55,.65);padding:0 2px}
 
+  /* ---- Bottom mini guide banner (fixed) ---- */
+  .guide-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:linear-gradient(180deg, rgba(13,26,24,.97) 0%, rgba(5,10,9,.99) 100%);
+    border-top:1px solid rgba(212,175,55,.42);
+    box-shadow:0 -16px 34px -18px rgba(0,0,0,.96), inset 0 1px 0 rgba(243,217,140,.14);
+    -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+    transform:translateY(112%);opacity:0;visibility:hidden;pointer-events:none;
+    transition:transform .3s cubic-bezier(.2,.7,.2,1), opacity .3s ease, visibility 0s linear .3s;
+  }
+  .guide-bar.show{transform:none;opacity:1;visibility:visible;pointer-events:auto;transition:transform .3s cubic-bezier(.2,.7,.2,1), opacity .3s ease, visibility 0s}
+  .guide-bar-inner{
+    display:flex;align-items:center;gap:9px;
+    width:100%;max-width:480px;margin:0 auto;
+    padding:9px max(12px, calc(8px + env(safe-area-inset-right,0px))) calc(9px + env(safe-area-inset-bottom,0px)) max(12px, calc(8px + env(safe-area-inset-left,0px)));
+  }
+  .guide-bar-avatar{
+    flex:none;width:40px;height:40px;padding:2px;border-radius:50%;
+    background:linear-gradient(140deg,#FFF3CF 0%,#E7C55C 24%,#9C7A22 50%,#F3D98C 76%,#C9A233 100%);
+    box-shadow:0 0 0 1px rgba(243,217,140,.18), 0 8px 18px -10px rgba(212,175,55,.7), inset 0 0 6px rgba(255,255,255,.25);
+  }
+  .guide-bar-avatar img{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%;background:#0B1214}
+  .guide-bar-copy{flex:1 1 auto;min-width:0;text-align:left}
+  .guide-bar-title{margin:0;font:600 12.5px/1.3 var(--sans);letter-spacing:.01em;color:#F6EFDD}
+  .guide-bar-sub{margin:2px 0 0;font:600 10.5px/1.25 var(--sans);letter-spacing:.04em;color:#D9C078}
+  .guide-bar-btn{
+    flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:0 13px;border-radius:999px;
+    font:700 12.5px/1 var(--sans);letter-spacing:.02em;white-space:nowrap;text-decoration:none;color:#241a05;
+    background:linear-gradient(135deg,#FFF2CC 0%,#F0D271 28%,#DDB943 58%,#C0972F 100%);
+    border:1px solid #FFF3CF;
+    box-shadow:0 8px 18px -10px rgba(212,175,55,.8), inset 0 1px 0 rgba(255,255,255,.6);
+    -webkit-tap-highlight-color:transparent;
+  }
+  .guide-bar-btn:focus-visible{outline:2px solid var(--champagne);outline-offset:2px}
+  .guide-bar-btn:active{transform:scale(.98)}
+  .guide-bar-close{
+    flex:none;width:24px;height:24px;padding:0;border-radius:50%;
+    display:inline-grid;place-items:center;
+    font:400 16px/1 var(--sans);color:#C9B678;background:rgba(5,10,9,.4);
+    border:1px solid rgba(212,175,55,.28);cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .guide-bar-close:focus-visible{outline:2px solid var(--champagne);outline-offset:2px}
+
   /* ---- Small screens ---- */
   @media (max-width:360px){
     .wrap{padding-left:14px;padding-right:14px}
@@ -656,6 +700,11 @@
     .year-btn{min-width:96px;padding:0 14px;font-size:14px}
     .z-name{font-size:21px}
     .tarot-msg{font-size:15.5px}
+    .guide-bar-inner{gap:7px;padding-left:10px;padding-right:8px}
+    .guide-bar-title{font-size:11.5px}
+    .guide-bar-sub{font-size:10px}
+    .guide-bar-btn{padding:0 11px;font-size:12px}
+    .guide-bar-close{width:22px;height:22px;font-size:15px}
   }
   @media (max-width:340px){
     .mini-grid{grid-template-columns:1fr}
@@ -920,6 +969,19 @@
   </footer>
 
 </div>
+
+<!-- Bottom fixed mini guide banner: avatar (reuses the embedded portrait) + one-line pitch + Unlock -->
+<aside class="guide-bar" id="guideBar" aria-label="Full 2027 blueprint offer" aria-hidden="true">
+  <div class="guide-bar-inner">
+    <span class="guide-bar-avatar" aria-hidden="true"><img id="guideBarPhoto" alt="" width="40" height="40" decoding="async"></span>
+    <div class="guide-bar-copy">
+      <p class="guide-bar-title">Want your full 2027 blueprint?</p>
+      <p class="guide-bar-sub">$19.99 · Jan Special</p>
+    </div>
+    <a class="guide-bar-btn" id="guideBarUnlock" href="https://asturada.gumroad.com/l/k-bujeok-2027-full-edition" target="_blank" rel="noopener noreferrer">Unlock →</a>
+    <button type="button" class="guide-bar-close" id="guideBarClose" aria-label="Close offer banner">×</button>
+  </div>
+</aside>
 
 <!-- Crystal ball reveal overlay (pure CSS/SVG, no external assets) -->
 <div id="crystalOverlay" class="crystal-overlay" role="dialog" aria-modal="true" aria-label="Crystal ball reading" aria-hidden="true">
@@ -1311,6 +1373,36 @@
   });
 
   updatePrompt();
+})();
+
+/* ---- Bottom mini guide banner: shows after the hero is scrolled past, close hides it for the session ---- */
+(function () {
+  var bar = document.getElementById('guideBar');
+  if (!bar) return;
+  var photo = document.getElementById('guideBarPhoto');
+  var guideImg = document.querySelector('img.guide-photo');
+  if (photo && guideImg) photo.src = guideImg.src; /* reuse the embedded portrait, no extra bytes */
+
+  var CLOSE_KEY = 'foGuideBarClosed';
+  var closed = false;
+  try { closed = sessionStorage.getItem(CLOSE_KEY) === '1'; } catch (e) {}
+
+  function setShown(on) {
+    bar.classList.toggle('show', on);
+    bar.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+  function update() {
+    if (closed) { setShown(false); return; }
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    setShown(y > 180);
+  }
+  document.getElementById('guideBarClose').addEventListener('click', function () {
+    closed = true;
+    try { sessionStorage.setItem(CLOSE_KEY, '1'); } catch (e) {}
+    setShown(false);
+  });
+  window.addEventListener('scroll', update, { passive: true });
+  update();
 })();
 </script>
 </body>
