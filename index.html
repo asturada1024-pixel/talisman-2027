@@ -591,7 +591,8 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
   .year-mark { font-size: 13px; }
 }
 
-/* ===== v4: 전통 국악 BGM 토글 (가야금 · 대금 · 풍경) ===== */
+/* ===== v5: 사극풍 오리지널 BGM 토글 (해금 · 가야금 · 대금) ===== */
+#bgmAudio { display: none; }
 .bgm-row {
   display: flex;
   flex-wrap: wrap;
@@ -647,6 +648,31 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
   .bgm-btn { font-size: 15px; padding: 10px 15px; }
   .bgm-note { font-size: 13px; }
 }
+
+/* ===== v5: 복채 안내 · 심화 코스 유료 예고 카드 ===== */
+.promo-note {
+  margin: 14px auto 4px;
+  max-width: 680px;
+  padding: 11px 16px;
+  background: linear-gradient(180deg, #3a2314 0%, #26160e 100%);
+  border: 1.5px solid #e6b84c;
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 226, 154, 0.14);
+  text-align: center;
+  word-break: keep-all;
+}
+.promo-note .promo-main {
+  margin: 0 0 3px;
+  font-size: 15.5px; font-weight: 800; line-height: 1.5; color: #ffe8a3;
+}
+.promo-note .promo-sub {
+  margin: 0;
+  font-size: 14.5px; font-weight: 700; line-height: 1.5; color: #f3d9a4;
+}
+@media (max-width: 400px) {
+  .promo-note .promo-main { font-size: 15px; }
+  .promo-note .promo-sub { font-size: 14px; }
+}
 </style>
 </head>
 <body>
@@ -659,9 +685,17 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
       <button type="button" class="bgm-btn" id="bgmToggle" aria-pressed="false" aria-label="배경음악 켜기">
         <span class="bgm-dot" aria-hidden="true"></span><span id="bgmLabel">🎵 음악 켜기</span>
       </button>
-      <span class="bgm-note" id="bgmNote">전통 국악 BGM · 가야금·대금·풍경</span>
+      <span class="bgm-note" id="bgmNote">화면 아무 곳이나 누르면 사극 배경음악이 시작돼요</span>
     </div>
   </header>
+
+  <!-- v5: 오리지널 사극풍 BGM (같은 폴더 상대경로 bgm.mp3, 외부 URL 없음) -->
+  <audio id="bgmAudio" src="bgm.mp3" loop preload="metadata" playsinline aria-hidden="true"></audio>
+
+  <div class="promo-note" role="note" aria-label="복채 안내">
+    <p class="promo-main">복채는 무료! 대신 구독·좋아요·알림 설정으로 주세요 🙏</p>
+    <p class="promo-sub">※ 더 깊은 기문둔갑(방위·택일)·정통 명리학 심화는 추후 커피 한 잔값으로 별도 오픈 예정!</p>
+  </div>
 
   <div class="hero-chips" aria-label="운세 바로가기">
     <button type="button" class="hero-chip" data-jump="talisman"><span class="hc-ico">🏮</span><span>부적 16종 무료</span></button>
@@ -709,6 +743,7 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
           <div style="background:#1c120d;border:1px solid #7d4a31;border-radius:12px;padding:12px;margin-bottom:10px;">
             <div style="font-size:15px;font-weight:700;color:#fce29a;margin-bottom:6px;">무료 부적 · 운세 이용 전 약속</div>
             <div style="font-size:15.5px;color:#ffe8a3;line-height:1.6;margin-bottom:4px;font-weight:800;">복채는 무료! 대신 구독·좋아요·알림 설정으로 주세요 🙏</div>
+            <div style="font-size:14.5px;color:#f3d9a4;line-height:1.55;margin-bottom:6px;font-weight:700;">※ 더 깊은 기문둔갑(방위·택일)·정통 명리학 심화는 추후 커피 한 잔값으로 별도 오픈 예정!</div>
             <div style="font-size:14px;color:#e6d2ae;line-height:1.6;margin-bottom:8px;">구독·좋아요·알림 설정을 확인해 주시면 16종 맞춤 부적을 무료로 저장하실 수 있어요!</div>
             <a href="https://www.youtube.com/@ChanNi_Market" class="btn-secondary" style="width:100%;margin-bottom:8px;border-color:#c83c2a;color:#ffe4a8;">유튜브 「찬」 구독·좋아요·알림 설정 하러 가기</a>
             <label class="toggle-line" style="background:#261812;border-color:#693d29;">
@@ -2043,7 +2078,7 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
       '</div>' +
 
       '<div class="cta-card">' +
-        '<p><b>복채는 무료!</b> 대신 구독·좋아요·알림 설정으로 주세요 🙏<br>새 쇼츠와 함께 사주·운세 이야기도 계속 올라옵니다.</p>' +
+        '<p><b>복채는 무료!</b> 대신 구독·좋아요·알림 설정으로 주세요 🙏<br><span style="font-size:14px;color:#ffe2a0;">※ 더 깊은 기문둔갑(방위·택일)·정통 명리학 심화는 추후 커피 한 잔값으로 별도 오픈 예정!</span><br>새 쇼츠와 함께 사주·운세 이야기도 계속 올라옵니다.</p>' +
         '<a href="https://www.youtube.com/@ChanNi_Market" target="_blank" rel="noopener">유튜브 「찬」 구독·좋아요·알림 설정 하러 가기</a>' +
       '</div>' +
       '<div class="btn-row" style="margin-top:10px;"><button type="button" class="btn-secondary" id="btnResetSaju">다른 사람 보기 (입력 지우기)</button><button type="button" class="btn-secondary" id="btnGoTojeong">📜 2027 토정비결·오늘운 보기</button></div>' +
@@ -2162,7 +2197,7 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
       '</div>' +
 
       '<div class="cta-card">' +
-        '<p>2027년 한 해, 토정비결과 사주가 마음의 나침반이 되길 바라요 🙏<br><b>복채는 무료!</b> 대신 구독·좋아요·알림 설정으로 주세요 🙏</p>' +
+        '<p>2027년 한 해, 토정비결과 사주가 마음의 나침반이 되길 바라요 🙏<br><b>복채는 무료!</b> 대신 구독·좋아요·알림 설정으로 주세요 🙏<br><span style="font-size:14px;color:#ffe2a0;">※ 더 깊은 기문둔갑(방위·택일)·정통 명리학 심화는 추후 커피 한 잔값으로 별도 오픈 예정!</span></p>' +
         '<a href="https://www.youtube.com/@ChanNi_Market" target="_blank" rel="noopener">유튜브 「찬」 구독·좋아요·알림 설정 하러 가기</a>' +
       '</div>';
   }
@@ -2359,16 +2394,16 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
   });
 
 
-  // ===== v4: 전통 국악 BGM (가야금 · 대금 · 풍경) — 100% Web Audio 자체 합성, 외부 파일/CDN 0 =====
-  // 평조(D-E-G-A-B) / 계면조(D-F-G-A-C) 5음계 기반 생성형 앰비언트. AI 음악 생성·외부 URL 없음.
+  // ===== v5: 사극풍 오리지널 BGM (해금 · 가야금 · 대금) — <audio src="bgm.mp3" loop> 실제 파일 재생 =====
+  // V4 Web Audio 자체 합성 엔진을 실제 오디오 파일 재생으로 교체. 같은 폴더 상대경로 bgm.mp3 (외부 URL 0).
   const BGM_KEY = 'tl_bgm';
-  const BGM_MASTER = 0.2;
-  const BGM_SCALE_PYEONG = [293.66, 329.63, 392.00, 440.00, 493.88, 587.33, 659.25, 783.99];
-  const BGM_SCALE_GYEMYEON = [293.66, 349.23, 392.00, 440.00, 523.25, 587.33, 698.46, 783.99];
+  const BGM_VOLUME = 0.35;
+  const BGM_FADE_IN = 0.8;
+  const BGM_FADE_OUT = 0.55;
+  const BGM_FADE_STEP = 40;
   const BGM = {
-    ctx: null, master: null, delaySend: null, droneGain: null, droneOscs: [],
-    playing: false, hiddenPause: false, supported: false, built: false, started: false,
-    timer: null, fadeTimer: null, nextNote: 0, nextBell: 0, deg: 3
+    el: null, playing: false, started: false, hiddenPause: false,
+    supported: false, error: false, fadeTimer: null
   };
   const bgmBtn = document.getElementById('bgmToggle');
   const bgmLabel = document.getElementById('bgmLabel');
@@ -2398,314 +2433,135 @@ table.pillar-table { width: 100%; border-collapse: separate; border-spacing: 4px
     bgmSetAttr(bgmBtn, 'aria-pressed', on ? 'true' : 'false');
     bgmSetAttr(bgmBtn, 'aria-label', on ? '배경음악 끄기' : '배경음악 켜기');
     if (bgmNote) {
-      if (on) bgmNote.textContent = '전통 국악 BGM · 가야금·대금·풍경';
-      else if (bgmReadPref() === 'on' && !BGM.started) bgmNote.textContent = '화면 아무 곳이나 누르면 가야금 선율이 시작돼요';
-      else bgmNote.textContent = '전통 국악 BGM · 가야금·대금·풍경';
+      if (on) bgmNote.textContent = '오리지널 국악 연주 · 해금·가야금·대금';
+      else if (bgmReadPref() === 'on' && !BGM.started) bgmNote.textContent = '화면 아무 곳이나 누르면 사극 배경음악이 시작돼요';
+      else bgmNote.textContent = '오리지널 국악 연주 · 해금·가야금·대금';
     }
   }
-
-  function bgmBuildGraph() {
-    const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
-    if (!AC) return false;
-    let ctx;
-    try { ctx = new AC(); } catch (e) { return false; }
-    if (!ctx || !ctx.createGain) return false;
-    BGM.ctx = ctx;
-    const t0 = ctx.currentTime || 0;
-
-    const master = ctx.createGain();
-    master.gain.setValueAtTime(0.0001, t0);
-    master.connect(ctx.destination);
-    BGM.master = master;
-
-    // 은은한 울림(딜레이 + 저역 감쇠 피드백)
-    const delay = ctx.createDelay(1.0);
-    delay.delayTime.setValueAtTime(0.31, t0);
-    const damp = ctx.createBiquadFilter();
-    damp.type = 'lowpass';
-    damp.frequency.setValueAtTime(1500, t0);
-    const fb = ctx.createGain();
-    fb.gain.setValueAtTime(0.32, t0);
-    const wet = ctx.createGain();
-    wet.gain.setValueAtTime(0.36, t0);
-    delay.connect(damp);
-    damp.connect(fb);
-    fb.connect(delay);
-    damp.connect(wet);
-    wet.connect(master);
-    const send = ctx.createGain();
-    send.gain.setValueAtTime(0.55, t0);
-    send.connect(delay);
-    BGM.delaySend = send;
-
-    // 대금/패드 드론 (매우 낮은 볼륨 + 따뜻한 로우패스)
-    const droneGain = ctx.createGain();
-    droneGain.gain.setValueAtTime(0.0001, t0);
-    const droneLp = ctx.createBiquadFilter();
-    droneLp.type = 'lowpass';
-    droneLp.frequency.setValueAtTime(380, t0);
-    droneLp.Q.setValueAtTime(0.4, t0);
-    const voices = [
-      [146.83, 'sawtooth', 0.045],
-      [220.00, 'sawtooth', 0.030],
-      [293.66, 'triangle', 0.028],
-      [440.00, 'sine', 0.012]
-    ];
-    for (let i = 0; i < voices.length; i++) {
-      const o = ctx.createOscillator();
-      o.type = voices[i][1];
-      o.frequency.setValueAtTime(voices[i][0], t0);
-      if (o.detune) o.detune.setValueAtTime((Math.random() - 0.5) * 6, t0);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(voices[i][2], t0);
-      o.connect(g);
-      g.connect(droneLp);
-      o.start(t0);
-      BGM.droneOscs.push(o);
-    }
-    droneLp.connect(droneGain);
-    droneGain.connect(master);
-    BGM.droneGain = droneGain;
-
-    // 느린 숨결 LFO (드론 볼륨)
-    const lfo = ctx.createOscillator();
-    lfo.type = 'sine';
-    lfo.frequency.setValueAtTime(0.08, t0);
-    const lfoGain = ctx.createGain();
-    lfoGain.gain.setValueAtTime(0.22, t0);
-    lfo.connect(lfoGain);
-    lfoGain.connect(droneGain.gain);
-    lfo.start(t0);
-    BGM.droneOscs.push(lfo);
-
-    // 드론 필터 미세 스윕
-    const lfo2 = ctx.createOscillator();
-    lfo2.type = 'sine';
-    lfo2.frequency.setValueAtTime(0.045, t0);
-    const lfo2Gain = ctx.createGain();
-    lfo2Gain.gain.setValueAtTime(70, t0);
-    lfo2.connect(lfo2Gain);
-    lfo2Gain.connect(droneLp.frequency);
-    lfo2.start(t0);
-    BGM.droneOscs.push(lfo2);
-
-    BGM.built = true;
-    return true;
+  function bgmClearFade() {
+    if (BGM.fadeTimer) { clearInterval(BGM.fadeTimer); BGM.fadeTimer = null; }
   }
-
-  // 가야금 플럭: 살짝 높은 시작음이 안정되며 부드럽게 감쇠 + 미세 비브라토
-  function bgmPluck(t, freq, vol, vib) {
-    const ctx = BGM.ctx;
-    if (!ctx) return;
-    const g = ctx.createGain();
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t + 0.016);
-    g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * 0.42), t + 0.42);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 3.2);
-
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass';
-    lp.frequency.setValueAtTime(3400, t);
-    lp.frequency.exponentialRampToValueAtTime(850, t + 2.0);
-    lp.Q.setValueAtTime(0.6, t);
-
-    const o1 = ctx.createOscillator();
-    o1.type = 'triangle';
-    o1.frequency.setValueAtTime(freq * 1.014, t);
-    o1.frequency.exponentialRampToValueAtTime(freq, t + 0.06);
-    o1.connect(g);
-
-    const o2 = ctx.createOscillator();
-    o2.type = 'sawtooth';
-    o2.frequency.setValueAtTime(freq * 2, t);
-    const g2 = ctx.createGain();
-    g2.gain.setValueAtTime(0.20, t);
-    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.45);
-    o2.connect(g2);
-    g2.connect(g);
-
-    g.connect(lp);
-    lp.connect(BGM.master);
-    if (BGM.delaySend) lp.connect(BGM.delaySend);
-
-    if (vib) {
-      const lfo = ctx.createOscillator();
-      lfo.type = 'sine';
-      lfo.frequency.setValueAtTime(5.2, t);
-      const lfoGain = ctx.createGain();
-      lfoGain.gain.setValueAtTime(0.001, t);
-      lfoGain.gain.linearRampToValueAtTime(6, t + 0.55);
-      lfo.connect(lfoGain);
-      if (o1.detune) lfoGain.connect(o1.detune);
-      lfo.start(t + 0.12);
-      lfo.stop(t + 3.3);
-    }
-
-    o1.start(t); o1.stop(t + 3.3);
-    o2.start(t); o2.stop(t + 0.5);
+  // 볼륨 페이드: 현재 audio.volume 에서 target 까지 sec 초 동안 40ms 간격으로 부드럽게 이동
+  function bgmFadeTo(target, sec, done) {
+    const el = BGM.el;
+    if (!el) return;
+    bgmClearFade();
+    let from = 0;
+    try { from = (typeof el.volume === 'number') ? el.volume : 0; } catch (e) { from = 0; }
+    const dur = (typeof sec === 'number' && sec > 0) ? sec : BGM_FADE_IN;
+    const steps = Math.max(1, Math.round((dur * 1000) / BGM_FADE_STEP));
+    let i = 0;
+    BGM.fadeTimer = setInterval(function () {
+      i++;
+      const k = Math.min(1, i / steps);
+      try { el.volume = Math.max(0, Math.min(1, from + (target - from) * k)); } catch (e) {}
+      if (k >= 1) {
+        bgmClearFade();
+        if (typeof done === 'function') done();
+      }
+    }, BGM_FADE_STEP);
   }
-
-  // 풍경(風磬) / 사찰 작은 종: 비배음 부분음 4개가 길게 울림
-  function bgmBell(t, base) {
-    const ctx = BGM.ctx;
-    if (!ctx) return;
-    const parts = [1, 2.76, 5.40, 8.93];
-    const amps = [0.20, 0.085, 0.04, 0.018];
-    const decs = [4.8, 2.9, 1.6, 0.9];
-    for (let i = 0; i < parts.length; i++) {
-      const o = ctx.createOscillator();
-      o.type = 'sine';
-      o.frequency.setValueAtTime(base * parts[i], t);
-      const g = ctx.createGain();
-      g.gain.setValueAtTime(0.0001, t);
-      g.gain.exponentialRampToValueAtTime(amps[i], t + 0.008 + i * 0.004);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + decs[i]);
-      o.connect(g);
-      g.connect(BGM.master);
-      if (BGM.delaySend) g.connect(BGM.delaySend);
-      o.start(t);
-      o.stop(t + decs[i] + 0.1);
-    }
-  }
-
-  // 한 프레이즈: 2~4음 아르페지오(평조 72% · 계면조 28%) + 가야금 꺾기
-  function bgmPlayPhrase(t0) {
-    const scale = (Math.random() < 0.28) ? BGM_SCALE_GYEMYEON : BGM_SCALE_PYEONG;
-    const count = 2 + Math.floor(Math.random() * 3);
-    const steps = [-2, -1, -1, 0, 1, 1, 2, 3];
-    let t = t0;
-    for (let i = 0; i < count; i++) {
-      const step = steps[Math.floor(Math.random() * steps.length)];
-      let deg = BGM.deg + step;
-      if (deg < 0) deg = 0;
-      if (deg > 7) deg = 7;
-      BGM.deg = deg;
-      const vol = (i === 0 ? 0.36 : 0.27) + Math.random() * 0.08;
-      bgmPluck(t, scale[deg], vol, i === 0);
-      if (deg > 0 && Math.random() < 0.22) bgmPluck(t + 0.085, scale[deg - 1], 0.14, false);
-      t += 0.36 + Math.random() * 0.34;
-    }
-  }
-
-  function bgmTick() {
-    if (!BGM.ctx || !BGM.playing || BGM.hiddenPause) return;
-    const now = BGM.ctx.currentTime || 0;
-    const horizon = now + 1.9;
-    let guard = 0;
-    while (BGM.nextNote < horizon && guard < 32) {
-      bgmPlayPhrase(BGM.nextNote);
-      BGM.nextNote += 3.4 + Math.random() * 2.6;
-      guard++;
-    }
-    guard = 0;
-    while (BGM.nextBell < horizon && guard < 32) {
-      const base = [880, 987.77, 1174.66][Math.floor(Math.random() * 3)];
-      bgmBell(BGM.nextBell, base);
-      if (Math.random() < 0.4) bgmBell(BGM.nextBell + 1.5 + Math.random() * 1.3, base * 1.1892);
-      BGM.nextBell += 10 + Math.random() * 11;
-      guard++;
-    }
-  }
-
-  function bgmStart() {
-    if (!BGM.supported) return false;
-    if (!BGM.built && !bgmBuildGraph()) return false;
-    const ctx = BGM.ctx;
-    try { const p = ctx.resume && ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {}
-    if (BGM.fadeTimer) { clearTimeout(BGM.fadeTimer); BGM.fadeTimer = null; }
-    BGM.hiddenPause = false;
-    BGM.playing = true;
-    const now = ctx.currentTime || 0;
-    try {
-      const g = BGM.master.gain;
-      g.cancelScheduledValues(now);
-      g.setValueAtTime(Math.max(0.0001, g.value), now);
-      g.linearRampToValueAtTime(BGM_MASTER, now + 1.1);
-    } catch (e) {}
-    if (!BGM.started) {
-      BGM.started = true;
-      try {
-        const dg = BGM.droneGain.gain;
-        dg.cancelScheduledValues(now);
-        dg.setValueAtTime(0.0001, now);
-        dg.linearRampToValueAtTime(0.8, now + 2.6);
-      } catch (e) {}
-    }
-    bgmWritePref('on');
-    BGM.nextNote = now + 0.35;
-    BGM.nextBell = now + 4 + Math.random() * 6;
-    if (BGM.timer) clearInterval(BGM.timer);
-    if (typeof setInterval === 'function') BGM.timer = setInterval(bgmTick, 450);
-    bgmTick();
-    bgmUpdateUI();
-    return true;
-  }
-
-  function bgmStop(fadeSec, fromToggle) {
-    if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
+  // play() 거절(자동재생 차단 등): 조용히 원상복구하고 다음 터치/버튼을 기다린다
+  function bgmRevert() {
+    bgmClearFade();
     BGM.playing = false;
-    if (fromToggle) bgmWritePref('off');
-    const ctx = BGM.ctx;
-    if (ctx) {
-      const now = ctx.currentTime || 0;
-      const fade = (fadeSec === undefined) ? 0.7 : fadeSec;
-      try {
-        const g = BGM.master.gain;
-        g.cancelScheduledValues(now);
-        g.setValueAtTime(Math.max(0.0001, g.value), now);
-        g.linearRampToValueAtTime(0.0001, now + fade);
-      } catch (e) {}
-      if (BGM.fadeTimer) clearTimeout(BGM.fadeTimer);
-      BGM.fadeTimer = setTimeout(function () {
-        BGM.fadeTimer = null;
-        if (!BGM.playing && !BGM.hiddenPause && BGM.ctx) {
-          try { if (BGM.ctx.suspend) BGM.ctx.suspend(); } catch (e) {}
-        }
-      }, Math.round(fade * 1000) + 80);
-    }
+    if (!BGM.hiddenPause) BGM.started = false;
+    try { if (BGM.el) BGM.el.volume = 0; } catch (e) {}
     bgmUpdateUI();
   }
-
+  function bgmStart() {
+    const el = BGM.el;
+    if (!el) return false;
+    if (BGM.playing && !BGM.hiddenPause) return true;
+    BGM.hiddenPause = false;
+    if (BGM.error) {
+      BGM.error = false;
+      try { if (el.load) el.load(); } catch (e) {}
+    }
+    BGM.playing = true;
+    BGM.started = true;
+    bgmWritePref('on');
+    bgmUpdateUI();
+    let p = null;
+    try { p = el.play(); } catch (e) { bgmRevert(); return false; }
+    if (p && typeof p.then === 'function') {
+      p.then(function () {}, function () { if (BGM.playing) bgmRevert(); });
+    }
+    if (BGM.playing) bgmFadeTo(BGM_VOLUME, BGM_FADE_IN);
+    return true;
+  }
+  function bgmStop(fadeSec, fromToggle) {
+    const el = BGM.el;
+    if (fromToggle) bgmWritePref('off');
+    const wasPlaying = BGM.playing;
+    BGM.playing = false;
+    bgmUpdateUI();
+    if (!el) return;
+    if (!wasPlaying && !BGM.hiddenPause) {
+      try { if (el.pause && !el.paused) el.pause(); } catch (e) {}
+      return;
+    }
+    const fade = (fadeSec === undefined) ? BGM_FADE_OUT : fadeSec;
+    bgmFadeTo(0, fade, function () {
+      if (!BGM.playing) {
+        try { el.pause(); } catch (e) {}
+        try { el.volume = 0; } catch (e) {}
+      }
+    });
+  }
   function bgmOnVisibility() {
-    if (!BGM.ctx || !BGM.supported) return;
+    const el = BGM.el;
+    if (!el) return;
     const hidden = (typeof document.hidden === 'boolean') ? document.hidden : (document.visibilityState === 'hidden');
     if (hidden) {
       if (!BGM.playing || BGM.hiddenPause) return;
       BGM.hiddenPause = true;
-      if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
-      const now = BGM.ctx.currentTime || 0;
-      try {
-        const g = BGM.master.gain;
-        g.cancelScheduledValues(now);
-        g.setValueAtTime(Math.max(0.0001, g.value), now);
-        g.linearRampToValueAtTime(0.0001, now + 0.35);
-      } catch (e) {}
-      if (BGM.fadeTimer) clearTimeout(BGM.fadeTimer);
-      BGM.fadeTimer = setTimeout(function () {
-        BGM.fadeTimer = null;
-        if (BGM.hiddenPause && BGM.ctx) {
-          try { if (BGM.ctx.suspend) BGM.ctx.suspend(); } catch (e) {}
-        }
-      }, 420);
+      bgmClearFade();
+      try { el.pause(); } catch (e) {}
+      try { el.volume = 0; } catch (e) {}
     } else {
       if (!BGM.hiddenPause) return;
       BGM.hiddenPause = false;
-      if (BGM.playing && bgmReadPref() === 'on') bgmStart();
+      if (bgmReadPref() === 'on' && BGM.playing) {
+        let p = null;
+        try { p = el.play(); } catch (e) { bgmRevert(); return; }
+        if (p && typeof p.then === 'function') {
+          p.then(function () {}, function () { if (BGM.playing) bgmRevert(); });
+        }
+        if (BGM.playing) bgmFadeTo(BGM_VOLUME, 0.45);
+      } else if (bgmReadPref() !== 'on') {
+        BGM.playing = false;
+        bgmUpdateUI();
+      }
     }
+  }
+  // 파일 로드/디코드 오류: 콘솔 오류 없이 조용히 멈추고, 다음 터치/버튼에서 재시도(load → play)를 기다린다
+  function bgmOnError() {
+    BGM.error = true;
+    BGM.playing = false;
+    BGM.started = false;
+    bgmClearFade();
+    try { if (BGM.el) BGM.el.volume = 0; } catch (e) {}
+    bgmUpdateUI();
   }
 
   (function bgmInit() {
-    const AC = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
-    BGM.supported = !!AC;
-    if (!BGM.supported) {
+    const el = document.getElementById('bgmAudio');
+    BGM.el = el;
+    if (!el || typeof el.play !== 'function') {
+      BGM.supported = false;
       if (bgmBtn) { bgmBtn.disabled = true; bgmBtn.style.display = 'none'; }
       if (bgmNote) bgmNote.style.display = 'none';
       return;
     }
+    BGM.supported = true;
+    try { el.loop = true; } catch (e) {}
+    try { el.volume = 0; } catch (e) {}
+    if (el.addEventListener) el.addEventListener('error', bgmOnError);
     if (bgmBtn) {
       bgmBtn.addEventListener('click', function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        if (BGM.playing) bgmStop(0.55, true);
+        if (BGM.playing) bgmStop(BGM_FADE_OUT, true);
         else bgmStart();
       });
       bgmSetAttr(bgmBtn, 'aria-pressed', 'false');
