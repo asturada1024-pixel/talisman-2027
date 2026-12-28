@@ -386,7 +386,7 @@
   .note-card strong{color:var(--gold-soft)}
 
   /* ---- Tracks ---- */
-  .tracks-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:38px}
+  .tracks-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:38px}
   .track{
     position:relative;overflow:hidden;padding:34px 32px 32px;border-radius:var(--radius);
     border:1px solid var(--line);
@@ -408,6 +408,13 @@
   .track ul{list-style:none;margin:0 0 20px;padding:0;display:flex;flex-direction:column;gap:10px}
   .track li{position:relative;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.6}
   .track li::before{content:"◆";position:absolute;left:0;top:0;font-size:8px;line-height:2.8;color:var(--gold);opacity:.8}
+  .track li strong{color:#e9d9a8;font-weight:600}
+  .track p.track-ko{margin:-8px 0 14px;font:500 12.5px/1.5 var(--sans);letter-spacing:.03em;color:#c9b678}
+  .track p.track-note{
+    margin:0 0 18px;padding:11px 14px;border-radius:12px;
+    border:1px solid rgba(241,220,159,.16);background:rgba(241,220,159,.04);
+    font-size:12.2px;line-height:1.62;color:#bcc5d9;
+  }
   .track-quote{
     margin:0;padding-top:16px;border-top:1px solid rgba(241,220,159,.1);
     font:italic 500 1.08rem/1.55 var(--display);color:#ddc88c;letter-spacing:.01em;
@@ -614,6 +621,7 @@
 
   /* ---- Responsive ---- */
   @media (max-width:980px){
+    .tracks-grid{grid-template-columns:1fr}
     .preview-grid{grid-template-columns:1fr;gap:30px}
     .tiers{grid-template-columns:1fr;max-width:560px;margin-left:auto;margin-right:auto}
     .steps{grid-template-columns:1fr}
@@ -798,13 +806,13 @@
     </div>
   </section>
 
-  <!-- ============ TWO TRIBUTE TRACKS ============ -->
+  <!-- ============ THREE TRIBUTE TRACKS ============ -->
   <section class="section" id="tracks">
     <div class="container">
-      <p class="eyebrow">Two Tribute Tracks</p>
-      <h2 class="title">For a loved one, and for a beloved pet</h2>
+      <p class="eyebrow">Three Tribute Tracks</p>
+      <h2 class="title">For a loved one, a beloved pet, and the years ahead</h2>
       <p class="lead">
-        Two quiet paths, the same care. Choose the tribute that holds your memory closest.
+        Three quiet paths, the same care. Choose the tribute that holds your memory closest.
       </p>
 
       <div class="tracks-grid">
@@ -849,6 +857,29 @@
             <li>No third-party consent needed — your pet, your memory</li>
           </ul>
           <p class="track-quote">&ldquo;Waiting for you by the garden gate, in the softest light.&rdquo;</p>
+        </article>
+
+        <article class="track">
+          <div class="track-head">
+            <span class="track-icon" aria-hidden="true">⏳</span>
+            <div>
+              <span class="track-kicker">Track 03 · Family Time Machine</span>
+              <h3>Family Time Machine</h3>
+            </div>
+          </div>
+          <p class="track-ko" lang="ko">패밀리 타임머신 — 아이 성장 · 나의 미래 모습</p>
+          <p>
+            A warm, playful look down the road — a child&rsquo;s grown-up face, yourself twenty or
+            thirty years ahead, or the two of you side by side in your golden years. Built on one
+            clear photo and a little imagination.
+          </p>
+          <ul>
+            <li><strong>Child to Adult Portrait</strong> — Curious how your child might look at age 20 or 30? A warm, respectful keepsake portrait. <em>(Parent / legal guardian consent strictly required.)</em></li>
+            <li><strong>My Future Older Self</strong> — See a gentle, flattering glimpse of yourself 20–30 years ahead — a fun birthday or anniversary gift.</li>
+            <li><strong>Growing Old Together</strong> — A couple portrait imagined side-by-side in your golden years.</li>
+          </ul>
+          <p class="track-note"><em>For fun, keepsake &amp; personal curiosity only — AI-generated artistic interpretation, not a biological prediction.</em></p>
+          <p class="track-quote">&ldquo;The best chapters of their story are still ahead.&rdquo;</p>
         </article>
       </div>
     </div>
@@ -1058,7 +1089,7 @@
           <p class="eyebrow">Before You Send a Photo</p>
           <h2 class="title" style="font-size:clamp(1.6rem,2.8vw,2.1rem)">Consent first. Always.</h2>
           <p class="lead" style="font-size:14.6px">
-            Tick all four boxes to open your email inquiry. This keeps the process clear and
+            Tick all five boxes to open your email inquiry. This keeps the process clear and
             respectful for everyone involved.
           </p>
 
@@ -1066,6 +1097,10 @@
             <label class="check">
               <input type="checkbox" class="consent-check">
               <span>I am the family member or the pet&rsquo;s owner — or I have the family&rsquo;s consent to create this tribute.</span>
+            </label>
+            <label class="check">
+              <input type="checkbox" class="consent-check">
+              <span>For any photo of a child under 18, I am their parent or legal guardian and I give explicit consent; for photos of myself, I consent to my own image being used.</span>
             </label>
             <label class="check">
               <input type="checkbox" class="consent-check">
@@ -1082,7 +1117,7 @@
           </div>
 
           <button type="button" class="btn-cta full" id="inquiryBtn" disabled>✉️ Open Email Inquiry</button>
-          <p class="hint" id="inquiryHint">Please tick all four boxes to open your email inquiry.</p>
+          <p class="hint" id="inquiryHint">Please tick all five boxes to open your email inquiry.</p>
         </div>
 
         <aside class="next-steps">
@@ -1228,10 +1263,10 @@
     'I would like to inquire about the Memory & Pet Tribute service.',
     '',
     '• Tier: (Digital Portrait $14.99 / Portrait + 5s Silent Smile Video $29.99 / Heirloom Gift Bundle $79.99)',
-    '• For: (Loved one / Beloved pet)',
+    '• For: (Loved one / Beloved pet / Family Time Machine)',
     '• Photos: I will attach 1–3 clear photos.',
     '• Target age or setting:',
-    '• Consent: I am the family member or pet owner, or I have the family\'s consent.',
+    '• Consent: I am the family member or pet owner, or I have the family\'s consent. For a child photo I am the parent or legal guardian; for my own photo I consent to my own image.',
     '• I understand this is AI-assisted memorial artwork, with no voice cloning and no AI chatbot.',
     '',
     'Thank you,'
@@ -1250,8 +1285,8 @@
     }
     if (hint) {
       hint.textContent = ready
-        ? 'All four confirmed — your email app will open with the details filled in.'
-        : 'Please tick all four boxes to open your email inquiry. (' + done + ' / ' + boxes.length + ')';
+        ? 'All five confirmed — your email app will open with the details filled in.'
+        : 'Please tick all five boxes to open your email inquiry. (' + done + ' / ' + boxes.length + ')';
       hint.classList.toggle('ready', ready);
     }
   }
